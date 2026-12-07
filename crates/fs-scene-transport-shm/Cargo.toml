@@ -1,0 +1,17 @@
+[package]
+name = "fs-scene-transport-shm"
+description = "Transport `cpu-shared` of the FreeSynergy scene border: the names of its ticket and the shared-memory block both halves use (create, seal, share, check, map read-only)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# No engine, no toolkit, no GPU crate: both halves of the transport depend on this and on nothing of each other.
+[target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies]
+memmap2 = "0.9"
+rustix = { version = "1.1", features = ["fs"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Memory", "Win32_System_Threading"] }

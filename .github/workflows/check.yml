@@ -1,0 +1,12 @@
+# Runs fmt, clippy (pedantic), tests, the coding rules and the licence gate (cargo-deny) on every push.
+name: check
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@2a63db92f5f04c45a3e512978aa65ad78ad143f0

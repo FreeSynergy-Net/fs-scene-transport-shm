@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["crates/fs-scene-transport-shm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.89"
+repository = "https://github.com/FreeSynergy-Net/fs-scene-transport-shm"
+publish = ["freesynergy"]
