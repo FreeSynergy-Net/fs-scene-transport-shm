@@ -3,6 +3,26 @@
 
 use fs_scene_transport_shm::{Block, Handle, Rows, SUPPORTED, View};
 
+/// What `View::copy_to` hands out and refuses.
+fn copied_out(block: &mut Block, view: &View) {
+    let mut picture: [u8; 32] = std::array::from_fn(|i| u8::try_from(i).expect("small"));
+    assert!(block.write(&picture));
+    assert_eq!(view.len(), 32);
+    // Every start and length, so that the ends off a machine word are read too.
+    for start in 0..=32 {
+        for end in start..=32 {
+            let mut copy = vec![0xff; end - start];
+            assert!(view.copy_to(start, &mut copy));
+            assert_eq!(copy, picture[start..end], "{start}..{end}");
+        }
+    }
+    picture.fill(0xff);
+    for start in [1, 33, usize::MAX] {
+        assert!(!view.copy_to(start, &mut picture), "outside the block");
+    }
+    assert_eq!(picture, [0xff; 32], "nothing was written");
+}
+
 #[test]
 fn create_share_adopt_write_read_and_refusals() {
     assert_eq!(
@@ -32,7 +52,7 @@ fn create_share_adopt_write_read_and_refusals() {
     let view = View::open(handle, 32).expect("view");
     assert!(!block.write(&[1; 31]), "wrong length");
     assert!(block.write(&[7; 32]));
-    assert_eq!(view.bytes(), [7; 32]);
+    copied_out(&mut block, &view);
     assert!(
         View::open(block.share().expect("share"), 33_000).is_err(),
         "too small"

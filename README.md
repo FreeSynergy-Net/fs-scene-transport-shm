@@ -22,7 +22,7 @@ On Windows the block has no name and no access list, so a hostile receiver could
 ## For developers
 
 - Crate `fs-scene-transport-shm`; transport name `cpu-shared`. The ticket is described at the top of `crates/fs-scene-transport-shm/src/lib.rs`.
-- Types: `Block` (create, write, share), `Handle` (on its way), `View` (check, read), `Rows` (checked layout).
+- Types: `Block` (create, write, share), `Handle` (on its way), `View` (check, copy out), `Rows` (checked layout).
 - Dependencies: `memmap2`, `rustix`, `windows-sys`. Tests need no graphics device.
 - A library: no `Cargo.lock` is committed.
 

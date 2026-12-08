@@ -141,9 +141,21 @@ impl View {
         Mapped::over(handle.0, FILE_MAP_READ, len).map(Self)
     }
 
-    /// The bytes of the block.
-    pub fn bytes(&self) -> &[u8] {
-        // SAFETY: the view is `len` readable bytes while `self` lives.
-        unsafe { std::slice::from_raw_parts(self.0.view.Value.cast::<u8>(), self.0.len) }
+    /// Bytes of the view.
+    #[allow(clippy::len_without_is_empty)] // a block is never empty
+    pub fn len(&self) -> usize {
+        self.0.len
+    }
+
+    /// Copy `to.len()` bytes from `offset` on out of the block. `false`: they are not all inside it, nothing was written.
+    pub fn copy_to(&self, offset: usize, to: &mut [u8]) -> bool {
+        let fits = crate::volatile::inside(self.0.len, offset, to.len());
+        if fits {
+            let from = self.0.view.Value.cast::<u8>().cast_const();
+            // SAFETY: the range is inside the view of `len` readable bytes, which lives as long as `self`; `to` is a Rust
+            // slice and so cannot be part of the view.
+            unsafe { crate::volatile::copy(from.add(offset), to) };
+        }
+        fits
     }
 }

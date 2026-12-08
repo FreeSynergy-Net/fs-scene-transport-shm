@@ -15,7 +15,8 @@
 //! importer maps read-only. In split mode the engine process is the less trusted side.
 //!
 //! # What the receiver may do
-//! Read. Linux: the block is sealed, a writable mapping, a write and a further seal are refused. Windows: the shared
+//! Read, with [`View::copy_to`] into memory of its own. A view is never lent out as a slice: the creator of the block may
+//! write at any time, whatever the contract says. Linux: the block is sealed, a writable mapping, a write and a further seal are refused. Windows: the shared
 //! handle has the read right only (limit: see `Block::share`).
 //!
 //! Types: [`Block`] (create and write), [`Handle`] (a handle on its way), [`View`] (check and read), [`Rows`] (the layout).
@@ -25,6 +26,8 @@
 #![allow(clippy::must_use_candidate)]
 
 mod rows;
+#[cfg(any(target_os = "linux", target_os = "android", windows))]
+mod volatile;
 
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod memfd;

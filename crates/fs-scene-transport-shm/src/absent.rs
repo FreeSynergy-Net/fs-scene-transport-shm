@@ -58,7 +58,13 @@ impl View {
     }
 
     /// Cannot be called.
-    pub fn bytes(&self) -> &[u8] {
+    #[allow(clippy::len_without_is_empty)]
+    pub fn len(&self) -> usize {
+        match self.0 {}
+    }
+
+    /// Cannot be called.
+    pub fn copy_to(&self, _: usize, _: &mut [u8]) -> bool {
         match self.0 {}
     }
 }

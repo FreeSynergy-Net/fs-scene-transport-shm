@@ -4,7 +4,7 @@ use std::fs::File;
 use std::io;
 use std::os::fd::{FromRawFd, IntoRawFd, OwnedFd};
 
-use memmap2::{Mmap, MmapMut, MmapOptions};
+use memmap2::{MmapMut, MmapOptions, MmapRaw};
 use rustix::fs::{MemfdFlags, SealFlags, fcntl_add_seals, fcntl_get_seals, memfd_create};
 use rustix::io::Errno;
 
@@ -86,7 +86,7 @@ impl Block {
 }
 
 /// The receiving side: a read-only view.
-pub struct View(Mmap);
+pub struct View(MmapRaw);
 
 impl View {
     /// Check the block behind `handle` and map `len` bytes of it read-only. The handle is closed either way.
@@ -106,13 +106,25 @@ impl View {
                 "the block is smaller than the ticket says",
             ));
         }
-        // SAFETY: the size is sealed (checked above), and the contract lets only one side touch a buffer at a time.
-        let map = unsafe { MmapOptions::new().len(len).map(&file)? };
+        // A raw mapping: no reference to these bytes is ever made, the other process may write them.
+        let map = MmapOptions::new().len(len).map_raw_read_only(&file)?;
         Ok(Self(map))
     }
 
-    /// The bytes of the block.
-    pub fn bytes(&self) -> &[u8] {
-        &self.0
+    /// Bytes of the view.
+    #[allow(clippy::len_without_is_empty)] // a block is never empty
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    /// Copy `to.len()` bytes from `offset` on out of the block. `false`: they are not all inside it, nothing was written.
+    pub fn copy_to(&self, offset: usize, to: &mut [u8]) -> bool {
+        let fits = crate::volatile::inside(self.len(), offset, to.len());
+        if fits {
+            // SAFETY: the range is inside the mapping, which lives as long as `self` and whose size is sealed; `to` is a
+            // Rust slice and so cannot be part of the mapping.
+            unsafe { crate::volatile::copy(self.0.as_ptr().add(offset), to) };
+        }
+        fits
     }
 }
