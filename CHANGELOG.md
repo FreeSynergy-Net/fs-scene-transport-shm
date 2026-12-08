@@ -2,7 +2,7 @@
 
 Versions follow ADR 0064 (0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
-## 0.2.0 (unreleased)
+## 0.2.0
 
 - Break: `View::bytes` is gone. A view is read with `View::copy_to(offset, &mut [u8])`, volatile, into memory of the reader (`View::len` says how large it is). A slice over memory another process can write is undefined behaviour (security review of the split mode, 08.12.2026).
 - Written with AI help (Claude Sonnet 5.5).
